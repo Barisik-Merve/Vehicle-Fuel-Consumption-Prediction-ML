@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>NeuroFuel AI Sistemi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="container">
+        <!-- Center Car Visual -->
+        <div class="car-visual-container"
+            style="text-align:center; margin-bottom: -40px; position:relative; z-index:2;">
+            <img src="{{ url_for('static', filename='car_visual.png') }}" alt="Futuristic Car"
+                style="width: 100%; max-width: 350px; filter: drop-shadow(0 0 20px #ff007a);">
+        </div>
+
+        <div class="glass-card" style="padding-top: 50px;">
+            <h1>NeuroFuel AI 🧠</h1>
+            <p class="subtitle">İleri Seviye Sinir Ağı Tahmin Sistemi</p>
+
+            <form id="predictionForm">
+                <!-- AI Overlay (Inside Card) -->
+                <div class="overlay" id="aiOverlay">
+                    <div class="ai-loader"></div>
+                    <div class="ai-text" id="aiText">Sistem Başlatılıyor...</div>
+                </div>
+
+                <div class="form-group">
+                    <label><span class="emoji-label">📅</span> Model Yılı</label>
+                    <input type="number" name="model_year" placeholder="2024" min="1970" max="2025" required>
+                </div>
+
+                <div class="form-group">
+                    <label><span class="emoji-label">🏎️</span> Silindir</label>
+                    <select name="cylinders" required>
+                        <option value="4">4 Silindir (Sıralı-4)</option>
+                        <option value="3">3 Silindir (Turbo)</option>
+                        <option value="6">6 Silindir (V6)</option>
+                        <option value="8">8 Silindir (V8)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><span class="emoji-label">🔧</span> Motor Hacmi (Cu. In.)</label>
+                    <input type="number" name="displacement" placeholder="150" required step="1">
+                </div>
+
+                <div class="form-group">
+                    <label><span class="emoji-label">🐎</span> Beygir Gücü (HP)</label>
+                    <input type="number" name="horsepower" placeholder="185" required step="1">
+                </div>
+
+                <div class="form-group">
+                    <label><span class="emoji-label">⚖️</span> Ağırlık (Lbs)</label>
+                    <input type="number" name="weight" placeholder="3200" required step="1">
+                </div>
+
+                <div class="form-group">
+                    <label><span class="emoji-label">⚡</span> İvmelenme (0-60)</label>
+                    <input type="number" name="acceleration" placeholder="7.8" required step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label><span class="emoji-label">🌍</span> Üretim Yeri</label>
+                    <select name="origin" required>
+                        <option value="1">Amerika</option>
+                        <option value="2">Avrupa</option>
+                        <option value="3">Asya</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary">VERİLERİ ANALİZ ET</button>
+            </form>
+
+            <div id="resultBox" class="result-box">
+                <div class="result-row">
+                    <span class="res-label">Tahmini Tüketim</span>
+                    <div>
+                        <span class="res-value" id="resLiter">--</span>
+                        <span class="res-unit">L/100km</span>
+                    </div>
+                </div>
+                <div class="result-row"
+                    style="border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; padding-bottom: 15px;">
+                    <span class="res-label">MPG Değeri</span>
+                    <div>
+                        <span class="res-value" id="resMPG">--</span>
+                        <span class="res-unit">MPG</span>
+                    </div>
+                </div>
+                <!-- Price Section -->
+                <div class="result-row">
+                    <span class="res-label">Tahmini Değer</span>
+                    <div>
+                        <span class="res-value" id="resPrice" style="color: #00d2ff;">--</span>
+                        <span class="res-unit">$</span>
+                    </div>
+                </div>
+
+                <div class="suggestion" id="resSuggestion">
+                    AI Analizi bekleniyor...
+                </div>
+                <button type="button" class="btn-primary" onclick="resetApp()"
+                    style="margin-top:15px; background: transparent; border: 1px solid rgba(255,255,255,0.3);">Yeni
+                    Analiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const overlay = document.getElementById('aiOverlay');
+        const aiText = document.getElementById('aiText');
+        const resultBox = document.getElementById('resultBox');
+
+        // Steps for the AI simulation (Turkish)
+        const aiSteps = [
+            "Sinir Ağına Bağlanılıyor...",
+            "Girdi Parametreleri Doğrulanıyor...",
+            "Sensör Verileri Normalize Ediliyor...",
+            "Yapay Sinir Ağı Katman 1 Çalışıyor...",
+            "Karmaşık Hesaplamalar Yapılıyor...",
+            "Tahminler Optimize Ediliyor...",
+            "Verimlilik Modelleri Taranıyor...",
+            "Sonuçlar Hazırlanıyor..."
+        ];
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // 1. Show Overlay
+            overlay.classList.add('active');
+            resultBox.classList.remove('show');
+
+            // 2. Start Animation Sequence
+            let stepIndex = 0;
+            const stepInterval = setInterval(() => {
+                if (stepIndex < aiSteps.length) {
+                    aiText.textContent = aiSteps[stepIndex];
+                    stepIndex++;
+                } else {
+                    clearInterval(stepInterval);
+                }
+            }, 500); // 500ms * 8 steps = 4s
+
+            // 3. Prepare Data
+            const formData = new FormData(form);
+            let yearInput = parseInt(formData.get('model_year'));
+            let sentYear = yearInput;
+            if (yearInput >= 1900) {
+                if (yearInput >= 1970 && yearInput <= 1999) {
+                    sentYear = yearInput - 1900;
+                } else if (yearInput >= 2000) {
+                    sentYear = yearInput - 2000;
+                }
+            }
+            formData.set('model_year', sentYear);
+
+            // 4. Fetch Data with Timeout Logic
+            const fetchPromise = fetch('/predict', { method: 'POST', body: formData }).then(r => r.json());
+            const delayPromise = new Promise(resolve => setTimeout(resolve, 4500)); // Minimum 4.5s wait
+
+            try {
+                const [data, _] = await Promise.all([fetchPromise, delayPromise]);
+
+                clearInterval(stepInterval); // Ensure interval stops
+
+                if (data.error) {
+                    alert("Hata: " + data.error);
+                } else {
+                    // 5. Show Results
+                    document.getElementById('resMPG').textContent = data.mpg;
+                    document.getElementById('resLiter').textContent = data.l_100km;
+                    // Format price with commas
+                    document.getElementById('resPrice').textContent = new Intl.NumberFormat('en-US').format(data.price);
+                    document.getElementById('resSuggestion').textContent = "💡 " + data.suggestion;
+
+                    form.style.display = 'none';
+                    resultBox.classList.add('show');
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert("Bağlantı Hatası!");
+            } finally {
+                // Critical: Always close overlay
+                overlay.classList.remove('active');
+            }
+        });
+
+        function resetApp() {
+            form.reset();
+            form.style.display = 'block';
+            resultBox.classList.remove('show');
+        }
+    </script>
+</body>
+
+</html>
